@@ -6,7 +6,7 @@ Welcome to **llbo**, a simple utility designed to get your custom Bluetooth Low 
 
 ---
 
-## 📖 What is this?
+## well long story short BLE and Linux
 
 Some Bluetooth keyboards are built with custom internal settings that differ slightly from standard expectations. While some operating systems are flexible, Linux is very strict about security and protocols. When Linux sees these differences, it gets confused and refuses to let you type, leaving your keyboard in a constant "connecting" loop.
 
