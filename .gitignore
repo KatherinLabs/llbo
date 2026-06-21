@@ -1,0 +1,29 @@
+# Compilações e Binários de Módulo do Kernel
+*.ko
+*.o
+*.mod
+*.mod.c
+*.mod.o
+*.cmd
+.cmd
+modules.order
+Module.symvers
+.tmp_versions/
+.cache.mk
+
+# Arquivos de Build Temporários do Pacman/Makepkg
+/pkg/
+/src/
+*.pkg.tar.zst
+*.pkg.tar.xz
+*.log
+*.txt
+
+# Backups e Temporários de Editores
+*~
+*.swp
+.DS_Store
+.vscode/
+.idea/
+.agents/
+.system_generated/

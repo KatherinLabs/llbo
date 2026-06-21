@@ -1,0 +1,34 @@
+diff --git a/src/shared/gatt-client.c b/src/shared/gatt-client.c
+index 1234567..89abcde 100644
+--- a/src/shared/gatt-client.c
++++ b/src/shared/gatt-client.c
+@@ -1681,8 +1681,16 @@ static bool notify_data_write_ccc(struct notify_data *notify_data, bool enable,
+ 			value = cpu_to_le16(0x0001);
+ 		else if (properties & BT_GATT_CHRC_PROP_INDICATE)
+ 			value = cpu_to_le16(0x0002);
+-		else
+-			return false;
++		else {
++			const bt_uuid_t *uuid = gatt_db_attribute_get_type(notify_data->chrc->attr);
++			bt_uuid_t sc_uuid;
++			bt_uuid16_create(&sc_uuid, SVC_CHNGD_UUID);
++			if (bt_uuid_cmp(uuid, &sc_uuid) == 0) {
++				value = cpu_to_le16(0x0002);
++			} else {
++				return false;
++			}
++		}
+ 	}
+ 
+ 	att_id = bt_gatt_client_write_value(notify_data->client,
+@@ -2098,8 +2106,8 @@ static void init_complete(struct discovery_op *op, bool success,
+ 	if (register_service_changed(client))
+ 		goto done;
+ 
+-	DBG(client, "Failed to register handler for \"Service Changed\"");
+-	success = false;
++	DBG(client, "Failed to register handler for \"Service Changed\" (ignored)");
++	goto done;
+ 
+ fail:
+ 	DBG(client, "Failed to initialize gatt-client");
