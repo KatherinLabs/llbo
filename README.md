@@ -1,6 +1,6 @@
 # 🌌 llbo
 
-> **"The only layer you need to cross distribution Low Energy peripherals support on Linux."**
+> **"The only script you need to distribution Low Energy devices support on Linux."**
 
 Welcome to **llbo**, a simple utility designed to get your custom Bluetooth Low Energy (BLE) devices—like the Weibo BLE Keyboard—working flawlessly on your Linux PC. If your keyboard pairs but refuses to type (and keeps its pairing light flashing), this tool is for you.
 
