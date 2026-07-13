@@ -1,6 +1,6 @@
 #!/bin/bash
 if [ "$EUID" -ne 0 ]; then
-  echo "Por favor, execute este script com sudo: sudo bash $0"
+  echo "Please run this script with sudo: sudo bash $0"
   exit 1
 fi
 
@@ -8,10 +8,10 @@ HOOKS_DIR="/etc/pacman.d/hooks"
 HOOK_FILE="$HOOKS_DIR/patch-bluez.hook"
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 
-echo "Criando diretório de hooks se não existir..."
+echo "Creating hooks directory if it doesn't exist..."
 mkdir -p "$HOOKS_DIR"
 
-echo "Criando arquivo de hook em $HOOK_FILE..."
+echo "Creating hook file in $HOOK_FILE..."
 cat <<EOF > "$HOOK_FILE"
 [Trigger]
 Operation = Install
@@ -20,7 +20,7 @@ Type = Package
 Target = bluez
 
 [Action]
-Description = Disparando recompilação automática do BlueZ customizado (Teclado Weibo)...
+Description = Triggering automatic recompilation of custom BlueZ (Weibo Keyboard)...
 When = PostTransaction
 Depends = git
 Depends = python
@@ -29,11 +29,11 @@ Exec = /usr/bin/bash -c "nohup $SCRIPT_DIR/build_after_lock.sh >/dev/null 2>&1 &
 EOF
 
 echo "=========================================================="
-echo "Hook do pacman instalado com sucesso!"
-echo "Agora, sempre que o 'bluez' for atualizado ou instalado,"
-echo "o sistema compilará e reinstalará automaticamente a versão"
-echo "customizada com o patch em segundo plano."
+echo "Pacman hook installed successfully!"
+echo "Now, whenever 'bluez' is updated or installed,"
+echo "the system will automatically compile and reinstall the"
+echo "custom version with the patch in the background."
 echo ""
-echo "Você pode acompanhar o progresso das compilações automáticas em:"
+echo "You can follow the progress of the automatic builds in:"
 echo "tail -f /tmp/patch-bluez-hook.log"
 echo "=========================================================="

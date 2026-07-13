@@ -1,21 +1,21 @@
 #!/bin/bash
 
 if [ "$EUID" -ne 0 ]; then
-  echo "Por favor, execute este script com sudo: sudo bash $0"
+  echo "Please run this script with sudo: sudo bash $0"
   exit 1
 fi
 
-echo "Removendo drivers do DKMS..."
+echo "Removing drivers from DKMS..."
 dkms remove -m btusb-mt7925-patched -v 1.0 --all
 
-echo "Removendo fontes de /usr/src..."
+echo "Removing sources from /usr/src..."
 rm -rf /usr/src/btusb-mt7925-patched-1.0
 
-echo "Atualizando dependências de módulos..."
+echo "Updating module dependencies..."
 depmod -a
 
 echo "=========================================="
-echo "Desinstalação do DKMS concluída!"
-echo "Para voltar a usar os drivers padrão do sistema agora, reinicie o computador ou rode:"
+echo "DKMS uninstallation completed!"
+echo "To revert to using the system default drivers now, restart your computer or run:"
 echo "sudo rmmod btusb btmtk && sudo modprobe btusb"
 echo "=========================================="

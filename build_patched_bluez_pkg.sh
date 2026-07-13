@@ -1,27 +1,27 @@
 #!/bin/bash
 if [ "$EUID" -eq 0 ]; then
-  echo "ATENÇÃO: Por favor, NÃO execute este script com sudo. O comando 'makepkg' do Arch deve ser rodado como usuário comum. O script solicitará a senha do sudo automaticamente quando necessário para a instalação."
+  echo "WARNING: Please DO NOT run this script with sudo. Arch's 'makepkg' command must be run as a regular user. The script will request the sudo password automatically when necessary for installation."
   exit 1
 fi
 
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 BUILD_DIR="/tmp/bluez-pkg-build"
 
-echo "=== Preparando Build do BlueZ Customizado (CachyOS/Arch) ==="
+echo "=== Preparing Custom BlueZ Build (CachyOS/Arch) ==="
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 
-echo "Clonando o repositório oficial de empacotamento do BlueZ..."
+echo "Cloning official BlueZ packaging repository..."
 git clone --depth=1 https://gitlab.archlinux.org/archlinux/packaging/packages/bluez.git "$BUILD_DIR"
 if [ $? -ne 0 ]; then
-  echo "Erro ao clonar o repositório do pacote."
+  echo "Error cloning the package repository."
   exit 1
 fi
 
-echo "Copiando o arquivo de patch..."
+echo "Copying patch file..."
 cp "$SCRIPT_DIR/gatt-client.patch" "$BUILD_DIR/"
 
-echo "Modificando o PKGBUILD do BlueZ..."
+echo "Modifying BlueZ PKGBUILD..."
 python3 - <<'EOF' "$BUILD_DIR/PKGBUILD"
 import sys
 
@@ -36,7 +36,7 @@ in_sha = False
 for line in lines:
     if 'source=(' in line:
         in_source = True
-    if 'sha256sums=(' in line:
+    if any(s in line for s in ['sha256sums=(', 'b2sums=(', 'sha512sums=(', 'md5sums=(', 'sha1sums=(']):
         in_sha = True
         
     if in_source and ')' in line:
@@ -48,40 +48,46 @@ for line in lines:
         in_sha = False
         
     if 'prepare() {' in line:
-        line = line + '\n  patch -Np1 -d "${pkgbase}-${pkgver}" -i "${srcdir}/gatt-client.patch"\n'
+        line = line + '\n  if [ -d "${pkgbase}-${pkgver}" ]; then\n    patch -Np1 -d "${pkgbase}-${pkgver}" -i "${srcdir}/gatt-client.patch"\n  else\n    patch -Np1 -d "${pkgbase}" -i "${srcdir}/gatt-client.patch"\n  fi\n'
         
     out.append(line)
 
 with open(pkgbuild_path, 'w') as f:
     f.writelines(out)
-print("PKGBUILD modificado com sucesso!")
+print("PKGBUILD modified successfully!")
 EOF
 
 if [ $? -ne 0 ]; then
-  echo "Erro ao modificar o PKGBUILD!"
+  echo "Error modifying the PKGBUILD!"
   exit 1
 fi
 
-echo "Iniciando compilação e instalação do pacote (makepkg)..."
+echo "Starting package compilation and installation (makepkg)..."
 cd "$BUILD_DIR"
-# makepkg -s (instala dependências) -i (instala pacote no final)
+# makepkg -s (installs dependencies) -i (installs package at the end)
 makepkg -si --noconfirm --skippgpcheck
 if [ $? -ne 0 ]; then
-  echo "Erro na compilação ou instalação do pacote!"
+  echo "Error compiling or installing the package!"
   exit 1
 fi
 
 echo ""
 echo "=========================================================="
-echo "Sucesso! O pacote bluez customizado foi compilado e instalado."
-echo "Ele foi compilado usando as otimizações do seu sistema (CachyOS/Zen)."
+echo "Success! The custom bluez package has been compiled and installed."
+echo "It was compiled using your system's optimizations (CachyOS/Zen)."
 echo ""
-echo "IMPORTANTE: Para evitar que futuras atualizações do sistema"
-echo "sobrescrevam este pacote, você deve adicionar o 'bluez' ao IgnorePkg"
-echo "no arquivo /etc/pacman.conf:"
-echo "  IgnorePkg = bluez bluez-libs bluez-utils obexd"
+if [ -f "/etc/pacman.d/hooks/patch-bluez.hook" ]; then
+  echo "Note: Pacman hook detected. Official BlueZ updates will"
+  echo "trigger the automatic recompilation of the patch in the background."
+  echo "It is not necessary to add 'bluez' to IgnorePkg in pacman.conf."
+else
+  echo "IMPORTANT: If you do not want to use the pacman hook and want to manage"
+  echo "updates manually, add 'bluez' to IgnorePkg in the /etc/pacman.conf file"
+  echo "to prevent it from being overwritten:"
+  echo "  IgnorePkg = bluez bluez-libs bluez-utils obexd"
+fi
 echo ""
-echo "Reiniciando o serviço de bluetooth para aplicar..."
+echo "Restarting bluetooth service to apply..."
 sudo systemctl restart bluetooth
-echo "Pronto! Teclado Weibo ativado com o BlueZ oficial compilado da distro!"
+echo "Done! Weibo Keyboard enabled with the official BlueZ compiled from distro!"
 echo "=========================================================="

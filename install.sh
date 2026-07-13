@@ -1,14 +1,14 @@
 #!/bin/bash
 
 if [ "$EUID" -ne 0 ]; then
-  echo "Por favor, execute este script com sudo: sudo bash $0"
+  echo "Please run this script with sudo: sudo bash $0"
   exit 1
 fi
 
-# Verificar se dkms está instalado
+# Check if dkms is installed
 if ! command -v dkms &> /dev/null; then
-  echo "Erro: dkms não está instalado."
-  echo "Instale-o usando o gerenciador de pacotes da sua distribuição:"
+  echo "Error: dkms is not installed."
+  echo "Install it using your distribution's package manager:"
   echo "  - openSUSE: sudo zypper in dkms"
   echo "  - Arch Linux: sudo pacman -S dkms"
   echo "  - Ubuntu/Debian: sudo apt install dkms"
@@ -19,15 +19,15 @@ fi
 SRC_DIR="/usr/src/btusb-mt7925-patched-1.0"
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 
-echo "Preparando diretório de fontes em $SRC_DIR..."
-# Remover instalação antiga se houver
+echo "Preparing source directory in $SRC_DIR..."
+# Remove old installation if it exists
 if [ -d "$SRC_DIR" ]; then
-  echo "Removendo instalação antiga do DKMS..."
+  echo "Removing old DKMS installation..."
   dkms remove -m btusb-mt7925-patched -v 1.0 --all &>/dev/null
   rm -rf "$SRC_DIR"
 fi
 
-# Criar e copiar fontes
+# Create and copy sources
 mkdir -p "$SRC_DIR"
 cp "$SCRIPT_DIR"/btusb.c "$SRC_DIR"/
 cp "$SCRIPT_DIR"/btmtk.c "$SRC_DIR"/
@@ -38,30 +38,30 @@ cp "$SCRIPT_DIR"/btrtl.h "$SRC_DIR"/
 cp "$SCRIPT_DIR"/Makefile "$SRC_DIR"/
 cp "$SCRIPT_DIR"/dkms.conf "$SRC_DIR"/
 
-echo "Registrando módulo no DKMS..."
+echo "Registering module with DKMS..."
 dkms add -m btusb-mt7925-patched -v 1.0
 
-echo "Compilando módulo com DKMS..."
+echo "Compiling module with DKMS..."
 dkms build -m btusb-mt7925-patched -v 1.0
 if [ $? -ne 0 ]; then
-  echo "Erro ao compilar o módulo!"
+  echo "Error compiling module!"
   exit 1
 fi
 
-echo "Instalando módulo no sistema..."
+echo "Installing module into system..."
 dkms install -m btusb-mt7925-patched -v 1.0
 if [ $? -ne 0 ]; then
-  echo "Erro ao instalar o módulo!"
+  echo "Error installing module!"
   exit 1
 fi
 
-echo "Atualizando dependências dos módulos..."
+echo "Updating module dependencies..."
 depmod -a
 
 echo "=========================================="
-echo "Instalação concluída com sucesso com o DKMS!"
-echo "O driver modificado será recompilado automaticamente a cada atualização de kernel."
+echo "Installation successfully completed with DKMS!"
+echo "The modified driver will be automatically recompiled upon every kernel update."
 echo ""
-echo "Para carregar o novo driver agora, reinicie o computador ou rode:"
+echo "To load the new driver now, restart your computer or run:"
 echo "sudo rmmod btusb btmtk && sudo modprobe btusb"
 echo "=========================================="

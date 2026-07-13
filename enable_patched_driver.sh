@@ -1,19 +1,19 @@
 #!/bin/bash
 if [ "$EUID" -ne 0 ]; then
-  echo "Por favor, execute este script com sudo: sudo bash $0"
+  echo "Please run this script with sudo: sudo bash $0"
   exit 1
 fi
 
 UPDATES_DIR="/lib/modules/$(uname -r)/updates"
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 
-echo "Descarregando drivers atuais da memória..."
+echo "Unloading current drivers from memory..."
 rmmod btusb 2>/dev/null
 rmmod btmtk 2>/dev/null
 
 mkdir -p "$UPDATES_DIR"
 
-# Verificar se existem backups renomeados na pasta updates, ou se precisamos copiar da pasta local
+# Check if renamed backups exist in updates folder, or if we need to copy from local folder
 if [ -f "$UPDATES_DIR/btmtk.ko.patched" ]; then
   mv -v "$UPDATES_DIR/btmtk.ko.patched" "$UPDATES_DIR/btmtk.ko"
 elif [ -f "$SCRIPT_DIR/btmtk.ko" ]; then
@@ -26,15 +26,15 @@ elif [ -f "$SCRIPT_DIR/btusb.ko" ]; then
   cp -v "$SCRIPT_DIR/btusb.ko" "$UPDATES_DIR/btusb.ko"
 fi
 
-echo "Atualizando dependências de módulos do kernel..."
+echo "Updating kernel module dependencies..."
 depmod -a
 
-echo "Carregando drivers modificados (patched)..."
+echo "Loading patched drivers..."
 modprobe btusb
 if [ $? -eq 0 ]; then
-  echo "Drivers modificados com o patch carregados com sucesso!"
+  echo "Patched drivers loaded successfully!"
 else
-  echo "Erro ao carregar drivers modificados."
+  echo "Error loading patched drivers."
   exit 1
 fi
 

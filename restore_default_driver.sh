@@ -1,17 +1,17 @@
 #!/bin/bash
 if [ "$EUID" -ne 0 ]; then
-  echo "Por favor, execute este script com sudo: sudo bash $0"
+  echo "Please run this script with sudo: sudo bash $0"
   exit 1
 fi
 
 UPDATES_DIR="/lib/modules/$(uname -r)/updates"
 
-echo "Descarregando drivers modificados da memória..."
+echo "Unloading modified drivers from memory..."
 rmmod btusb 2>/dev/null
 rmmod btmtk 2>/dev/null
 
 if [ -d "$UPDATES_DIR" ]; then
-  echo "Removendo drivers personalizados da pasta de atualizações permanentes..."
+  echo "Removing custom drivers from updates folder..."
   if [ -f "$UPDATES_DIR/btmtk.ko" ]; then
     mv -v "$UPDATES_DIR/btmtk.ko" "$UPDATES_DIR/btmtk.ko.patched"
   fi
@@ -20,15 +20,15 @@ if [ -d "$UPDATES_DIR" ]; then
   fi
 fi
 
-echo "Atualizando dependências de módulos do kernel..."
+echo "Updating kernel module dependencies..."
 depmod -a
 
-echo "Carregando drivers oficiais do sistema..."
+echo "Loading official system drivers..."
 modprobe btusb
 if [ $? -eq 0 ]; then
-  echo "Drivers originais da distribuição carregados com sucesso!"
+  echo "Original distribution drivers loaded successfully!"
 else
-  echo "Erro ao carregar drivers oficiais."
+  echo "Error loading official drivers."
   exit 1
 fi
 
