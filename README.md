@@ -98,6 +98,6 @@ This project is licensed under the Apache License 2.0. See the [LICENSE.md](LICE
 
 ## Credits
 
-Originally built at bluelight4, researched and built with Google DeepMind.
+Originally built at [bluelight4](https://gitlab.com/bluelight4), researched and built with Google DeepMind.
 
 Disclaimer: This project (bluelight4/llbo) is an independent, community-driven open-source utility. It is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Google LLC, Google DeepMind, or any of their subsidiaries or affiliates. "Google" and "Google DeepMind" are registered trademarks of Google LLC.
